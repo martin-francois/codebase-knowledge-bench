@@ -21,7 +21,7 @@ jobs:
       matrix:
         # One release per supported Python minor; the legs run in parallel.
         python-version:
-          - "3.14.10"
+          - "3.14.11"
           - "3.15.2"
     container:
       # The one copy of the image pin. The env aliases below and scripts/source_only_ci.py
