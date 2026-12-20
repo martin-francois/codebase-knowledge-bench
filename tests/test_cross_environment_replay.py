@@ -1374,24 +1374,42 @@ class FailureAndFinalDeliveryTests(unittest.TestCase):
                 Path(json.loads(explicit.stdout)["interpreter"]["path"]),
             )
 
-            system_python = Path("/usr/bin/python3")
-            self.assertTrue(system_python.is_file())
-            system = subprocess.run(
+            # A second interpreter with its own binary, reached through a
+            # symlink. The test builds it because the CI image need not
+            # contain one: the Playwright v1.66.0 image has no
+            # /usr/bin/python3. It is a copy of the running interpreter's
+            # binary beside a link to that installation's lib directory, so
+            # it finds its standard library and shared library the same way.
+            running_binary = Path(sys.executable).resolve()
+            second_prefix = root / "second-python"
+            (second_prefix / "bin").mkdir(parents=True)
+            (second_prefix / "lib").symlink_to(
+                Path(sys.base_prefix) / "lib", target_is_directory=True
+            )
+            second_binary = second_prefix / "bin" / running_binary.name
+            shutil.copy2(running_binary, second_binary)
+            second_binary = second_binary.resolve()
+            self.assertNotEqual(running_binary, second_binary)
+            self.assertNotEqual(default_python, second_binary)
+            second_python = root / "alias-bin" / "python3"
+            second_python.parent.mkdir()
+            second_python.symlink_to(second_binary)
+            second = subprocess.run(
                 [str(reconstruct), *map(str, parts)],
                 cwd=reviewer,
                 env={
                     **os.environ,
-                    "RECONSTRUCT_PYTHON": str(system_python),
+                    "RECONSTRUCT_PYTHON": str(second_python),
                 },
                 text=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 check=False,
             )
-            self.assertEqual(0, system.returncode, system.stderr)
+            self.assertEqual(0, second.returncode, second.stderr)
             self.assertEqual(
-                system_python.resolve(),
-                Path(json.loads(system.stdout)["interpreter"]["path"]),
+                second_binary,
+                Path(json.loads(second.stdout)["interpreter"]["path"]),
             )
 
             missing = subprocess.run(
