@@ -19,6 +19,8 @@
     "codex_config_sha256",
     "trusted_project",
     "journal_sha256",
+    "command_network_guard_proof_sha256",
+    "command_network_guard_passed",
     "receipt_sha256"
   ],
   "properties": {
@@ -36,6 +38,8 @@
     "codex_config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "trusted_project": {"type": "string", "minLength": 1},
     "journal_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "command_network_guard_proof_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "command_network_guard_passed": {"const": true},
     "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
   }
 }
