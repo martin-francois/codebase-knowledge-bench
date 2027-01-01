@@ -16,6 +16,7 @@ jobs:
   source-only-python:
     name: source-only (Python ${{ matrix.python-version }})
     runs-on: ubuntu-26.04
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -97,6 +98,7 @@ jobs:
     needs: source-only-python
     if: always()
     runs-on: ubuntu-26.04
+    timeout-minutes: 25
     steps:
       - name: Require every Python leg to pass
         env:
