@@ -12,7 +12,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vega": "6.4.5",
-    "vega-embed": "8.0.0",
+    "vega-embed": "8.0.1",
     "vega-lite": "6.5.0"
   },
   "devDependencies": {
